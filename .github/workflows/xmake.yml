@@ -2,8 +2,9 @@ name: xmake
 
 on:
   push:
-    branches: [master, dev]
+    branches: [master, main, dev]
   pull_request:
+    branches: [master, main, dev]
 
 jobs:
   xmake:
@@ -11,22 +12,22 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest, macOS-latest]
       fail-fast: false
 
     steps:
       - uses: actions/checkout@v4
 
       - name: Install xmake
-        uses: xmake-io/github-action-setup-xmake@v1
+        uses: xmake-io/github-action-setup-xmake@v1.2.5
         with:
           xmake-version: latest
 
       - name: Configure (release)
-        run: xmake f -y -m release
+        run: xmake f -m release -y --benchmarks=y
 
       - name: Build
-        run: xmake
+        run: xmake -y
 
       - name: Test
-        run: xmake run test_fraction
+        run: xmake test -v

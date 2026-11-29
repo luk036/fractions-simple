@@ -50,10 +50,15 @@ int main() {
 ### xmake (primary)
 
 ```bash
-xmake f -m release
-xmake
-xmake run test_fraction
+xmake f -m release -y                    # configure
+xmake -y                                 # build tests
+xmake test -v                            # run the doctest suite
+
+xmake f -m release -y --benchmarks=y     # also build the benchmark
+xmake install -y -o staging              # install headers + CMake package files
 ```
+
+Options mirror the CMake switches: `--tests=n`, `--benchmarks=y`.
 
 ### CMake
 

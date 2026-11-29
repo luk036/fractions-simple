@@ -1,5 +1,12 @@
-add_rules("mode.debug", "mode.release")
 set_languages("c++17")
+set_version("0.1.4")
+
+-- MSVC has no gcov runtime, so only add the coverage mode where it can work.
+if is_plat("windows") then
+    add_rules("mode.debug", "mode.release")
+else
+    add_rules("mode.debug", "mode.release", "mode.coverage")
+end
 
 if is_plat("windows") then
     add_cxflags("/utf-8", "/W4", "/WX", "/wd4819")
@@ -7,33 +14,59 @@ else
     add_cxflags("-Wall", "-Wextra", "-Wpedantic", "-Werror")
 end
 
--- mode.coverage adds --coverage which only GCC/Clang support
-if not is_plat("windows") then
-    add_rules("mode.coverage")
-end
-
 add_requires("doctest")
 add_requires("nanobench")
 
+-- ---------------------------------------------------------------------------
+-- Options (mirror the CMake configuration)
+-- ---------------------------------------------------------------------------
+option("tests")
+    set_default(true)
+    set_showmenu(true)
+    set_description("Build the doctest suite")
+
+option("benchmarks")
+    set_default(false)
+    set_showmenu(true)
+    set_description("Build the nanobench micro-benchmarks")
+
+if is_mode("coverage") and is_plat("windows") then
+    print("warning: coverage mode requires GCC/Clang (gcov); MSVC builds will not be instrumented")
+end
+
+-- ---------------------------------------------------------------------------
+-- Library target
+-- ---------------------------------------------------------------------------
 target("fraction")
     set_kind("headeronly")
     add_headerfiles("include/(fraction/**.hpp)")
     add_includedirs("include", {public = true})
+    add_rules("utils.install.cmake_importfiles")
 
-target("test_fraction")
-    set_kind("binary")
-    add_deps("fraction")
-    add_files("tests/test_fraction.cpp")
-    add_includedirs("include")
-    add_packages("doctest")
-    add_tests("default")
+-- ---------------------------------------------------------------------------
+-- Tests
+-- ---------------------------------------------------------------------------
+if has_config("tests") then
+    target("test_fraction")
+        set_kind("binary")
+        add_deps("fraction")
+        add_files("tests/test_fraction.cpp")
+        add_includedirs("include")
+        add_packages("doctest")
+        add_tests("default")
+end
 
-target("benchmark_fraction")
-    set_kind("binary")
-    add_deps("fraction")
-    add_files("tests/benchmark_fraction.cpp")
-    add_includedirs("include")
-    add_packages("nanobench")
+-- ---------------------------------------------------------------------------
+-- Benchmarks
+-- ---------------------------------------------------------------------------
+if has_config("benchmarks") then
+    target("benchmark_fraction")
+        set_kind("binary")
+        add_deps("fraction")
+        add_files("tests/benchmark_fraction.cpp")
+        add_includedirs("include")
+        add_packages("nanobench")
+end
 
 -- ---------------------------------------------------------------------------
 -- clang-tidy task

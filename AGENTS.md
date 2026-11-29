@@ -141,9 +141,9 @@ pip install clang-format cmake_format pyyaml
 ### xmake
 
 ```bash
-xmake f -m release    # configure in release mode
-xmake                 # build
-xmake run benchmark_fraction  # run benchmarks
+xmake f -m release --benchmarks=y  # configure with the benchmark target
+xmake                              # build
+xmake run benchmark_fraction       # run benchmarks
 ```
 
 ### CMake
