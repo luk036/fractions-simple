@@ -12,6 +12,7 @@ if is_plat("windows") then
     add_cxflags("/utf-8", "/W4", "/WX", "/wd4819")
 else
     add_cxflags("-Wall", "-Wextra", "-Wpedantic", "-Werror")
+    add_cxflags("-Wno-unused-command-line-argument", {force = true})
 end
 
 add_requires("doctest")
